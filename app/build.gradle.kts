@@ -1,8 +1,34 @@
+import java.util.Properties
+
+// ── Автоинкремент версии при каждой сборке ───────────────────────────────────
+// Счётчик BUILD_COUNTER в version.properties растёт на 1 при каждом запуске
+// assemble*/bundle*; из него получаются versionCode и последняя часть
+// versionName. Имя APK всегда содержит актуальную версию.
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("com.google.devtools.ksp")
 }
+
+val versionPropsFile = rootProject.file("version.properties")
+val initialCounter: Int = run {
+    val props = Properties()
+    if (versionPropsFile.exists()) versionPropsFile.inputStream().use { props.load(it) }
+    (props.getProperty("BUILD_COUNTER") ?: "0").toInt()
+}
+
+gradle.taskGraph.whenReady {
+    if (allTasks.any { it.name.startsWith("assemble") || it.name.startsWith("bundle") }) {
+        val next = initialCounter + 1
+        versionPropsFile.outputStream().use {
+            Properties().apply {
+                setProperty("BUILD_COUNTER", next.toString())
+            }.store(it, null)
+        }
+    }
+}
+
 
 android {
     namespace   = "com.bearnest.vpn"
@@ -12,8 +38,8 @@ android {
         applicationId             = "com.bearnest.vpn"
         minSdk                    = 26
         targetSdk                 = 35
-        versionCode               = 1
-        versionName               = "3.29.26"
+        versionCode               = initialCounter + 1
+        versionName               = "3.30." + (initialCounter + 1)
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             abiFilters += setOf("arm64-v8a")
@@ -42,7 +68,7 @@ android {
         }
     }
 
-    // ── Переименование APK: BearNest-3.29.26-release.apk ────────────────────
+    // ── Переименование APK: BearNest-3.30.27-release.apk ────────────────────
     applicationVariants.all {
         val variant = this
         outputs.all {
