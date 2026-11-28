@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bearnest.vpn.R
 import com.bearnest.vpn.data.SubscriptionEntity
 import com.bearnest.vpn.databinding.ItemSubscriptionBinding
+import com.bearnest.vpn.ui.fragments.resolveAttr
 
 /** Подписка + количество серверов (для мета-строки). */
 data class SubListItem(
@@ -22,7 +23,9 @@ data class SubListItem(
 class SubscriptionAdapter(
     private val onRefresh: (SubscriptionEntity) -> Unit,
     private val onClone: (SubscriptionEntity) -> Unit,
-    private val onDelete: (SubscriptionEntity) -> Unit
+    private val onDelete: (SubscriptionEntity) -> Unit,
+    private val onToggle: (SubscriptionEntity) -> Unit,
+    private val onEdit: (SubscriptionEntity) -> Unit
 ) : ListAdapter<SubListItem, SubscriptionAdapter.VH>(DIFF) {
 
     companion object {
@@ -46,6 +49,15 @@ class SubscriptionAdapter(
             b.btnRefresh.setOnClickListener { onRefresh(sub) }
             b.btnClone.setOnClickListener { onClone(sub) }
             b.btnDelete.setOnClickListener { onDelete(sub) }
+            b.btnToggle.setOnClickListener { onToggle(sub) }
+            b.btnEdit.setOnClickListener { onEdit(sub) }
+            // Подсветка: включённая — цветная, выключенная — тусклая
+            val toggleTint = if (sub.enabled)
+                ctx.getColor(R.color.bear_green)
+            else
+                ctx.resolveAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+            b.btnToggle.imageTintList = android.content.res.ColorStateList.valueOf(toggleTint)
+            b.root.alpha = if (sub.enabled) 1f else 0.45f
         }
     }
 

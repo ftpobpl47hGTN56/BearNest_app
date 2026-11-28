@@ -58,7 +58,9 @@ class SubscriptionsFragment : Fragment() {
         adapter = SubscriptionAdapter(
             onRefresh = { vm.refreshSubscription(it.id) },
             onClone   = { vm.cloneSubscription(it.id) },
-            onDelete  = { confirmDelete(it) }
+            onDelete  = { confirmDelete(it) },
+            onToggle  = { vm.toggleSubscriptionEnabled(it.id) },
+            onEdit    = { showEditDialog(it) }
         )
         binding.recyclerSubscriptions.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerSubscriptions.adapter = adapter
@@ -125,6 +127,27 @@ class SubscriptionsFragment : Fragment() {
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_delete) { _, _ ->
                 vm.deleteSubscription(sub.id)
+            }
+            .show()
+    }
+
+    /** Диалог правки URL подписки (кнопка-карандаш). */
+    private fun showEditDialog(sub: SubscriptionEntity) {
+        val ctx = requireContext()
+        val input = android.widget.EditText(ctx).apply {
+            setText(sub.url)
+            hint = "https://..."
+            setSingleLine(true)
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.edit_sub_title)
+            .setView(input)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val newUrl = input.text?.toString()?.trim() ?: ""
+                if (newUrl.isNotEmpty()) vm.updateSubscriptionUrl(sub.id, newUrl)
             }
             .show()
     }

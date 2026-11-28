@@ -89,6 +89,8 @@ data class SubscriptionEntity(
     val url: String = "",
     /** Свёрнута ли группа в списке серверов. */
     val collapsed: Boolean = false,
+    /** Подписка включена: выключенные группы скрыты из списка серверов. */
+    val enabled: Boolean = true,
     // ── Кэш SubscriptionInfo (заголовки подписки) ──
     val infoTitle: String = "",
     val upload: Long = 0L,
@@ -194,11 +196,21 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+// ── Migration v2 → v3: включение/выключение подписки ────────────────────────
+
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "ALTER TABLE `subscriptions` ADD COLUMN `enabled` INTEGER NOT NULL DEFAULT 1"
+        )
+    }
+}
+
 // ── Database ────────────────────────────────────────────────────────────────
 
 @Database(
     entities = [ServerEntity::class, SubscriptionEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -216,7 +228,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "bearnest.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 1,
-      "versionName": "3.29.26",
-      "outputFile": "BearNest-3.29.26-release.apk"
+      "versionCode": 30,
+      "versionName": "3.30.30",
+      "outputFile": "BearNest-3.30.30-release.apk"
     }
   ],
   "elementType": "File",
@@ -22,14 +22,14 @@
       "minApi": 28,
       "maxApi": 30,
       "baselineProfiles": [
-        "baselineProfiles/1/BearNest-3.29.26-release.dm"
+        "baselineProfiles/1/BearNest-3.30.30-release.dm"
       ]
     },
     {
       "minApi": 31,
       "maxApi": 2147483647,
       "baselineProfiles": [
-        "baselineProfiles/0/BearNest-3.29.26-release.dm"
+        "baselineProfiles/0/BearNest-3.30.30-release.dm"
       ]
     }
   ],

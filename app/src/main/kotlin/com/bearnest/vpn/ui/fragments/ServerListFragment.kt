@@ -86,7 +86,9 @@ class ServerListFragment : Fragment() {
             onHeaderClick   = { sub -> vm.toggleCollapsed(sub.id) },
             onRefreshSub    = { sub -> vm.refreshSubscription(sub.id) },
             onCloneSub      = { sub -> vm.cloneSubscription(sub.id) },
-            onDeleteSub     = { sub -> confirmDeleteSub(sub) }
+            onDeleteSub     = { sub -> confirmDeleteSub(sub) },
+            onToggleSub     = { sub -> vm.toggleSubscriptionEnabled(sub.id) },
+            onEditSub       = { sub -> showEditSubDialog(sub) }
         )
         binding.recyclerServers.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerServers.adapter       = adapter
@@ -162,7 +164,7 @@ class ServerListFragment : Fragment() {
         subs.forEach { sub ->
             val list = bySub[sub.id].orEmpty()
             items += ServerListItem.Header(sub, list.size, usageMeta(sub))
-            if (!sub.collapsed) {
+            if (!sub.collapsed && sub.enabled) {
                 items += vm.sortedServers(list).map { ServerListItem.Entry(it) }
             }
         }
@@ -208,6 +210,27 @@ class ServerListFragment : Fragment() {
             .setNegativeButton(R.string.action_cancel, null)
             .setPositiveButton(R.string.action_delete) { _, _ ->
                 vm.deleteSubscription(sub.id)
+            }
+            .show()
+    }
+
+    /** Диалог правки URL подписки (кнопка-карандаш в заголовке группы). */
+    private fun showEditSubDialog(sub: SubscriptionEntity) {
+        val ctx = requireContext()
+        val input = android.widget.EditText(ctx).apply {
+            setText(sub.url)
+            hint = "https://..."
+            setSingleLine(true)
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.edit_sub_title)
+            .setView(input)
+            .setNegativeButton(R.string.action_cancel, null)
+            .setPositiveButton(R.string.action_save) { _, _ ->
+                val newUrl = input.text?.toString()?.trim() ?: ""
+                if (newUrl.isNotEmpty()) vm.updateSubscriptionUrl(sub.id, newUrl)
             }
             .show()
     }

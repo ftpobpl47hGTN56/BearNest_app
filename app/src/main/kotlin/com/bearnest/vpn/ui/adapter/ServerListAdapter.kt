@@ -47,7 +47,9 @@ class ServerListAdapter(
     private val onHeaderClick: (SubscriptionEntity) -> Unit,
     private val onRefreshSub: (SubscriptionEntity) -> Unit,
     private val onCloneSub: (SubscriptionEntity) -> Unit,
-    private val onDeleteSub: (SubscriptionEntity) -> Unit
+    private val onDeleteSub: (SubscriptionEntity) -> Unit,
+    private val onToggleSub: (SubscriptionEntity) -> Unit,
+    private val onEditSub: (SubscriptionEntity) -> Unit
 ) : ListAdapter<ServerListItem, RecyclerView.ViewHolder>(DIFF) {
 
     companion object {
@@ -121,6 +123,15 @@ class ServerListAdapter(
             b.btnRefresh.setOnClickListener { onRefreshSub(sub) }
             b.btnClone.setOnClickListener { onCloneSub(sub) }
             b.btnDelete.setOnClickListener { onDeleteSub(sub) }
+            b.btnToggle.setOnClickListener { onToggleSub(sub) }
+            b.btnEdit.setOnClickListener { onEditSub(sub) }
+            // Подсветка: включённая — зелёная, выключенная — тусклая
+            val toggleTint = if (sub.enabled)
+                ctx.getColor(R.color.bear_green)
+            else
+                ctx.resolveAttr(com.google.android.material.R.attr.colorOnSurfaceVariant)
+            b.btnToggle.imageTintList = ColorStateList.valueOf(toggleTint)
+            b.root.alpha = if (sub.enabled) 1f else 0.45f
         }
     }
 

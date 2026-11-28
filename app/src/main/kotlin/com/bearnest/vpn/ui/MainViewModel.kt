@@ -592,6 +592,43 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Включить/выключить подписку (группа скрыта из списка, когда выключена). */
+    fun toggleSubscriptionEnabled(id: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val sub = subDao.getById(id) ?: return@launch
+            subDao.update(sub.copy(enabled = !sub.enabled))
+            if (sub.enabled && _selectedKey.value.startsWith("$id::")) {
+                _selectedKey.value = ""
+                settings.setSelectedKey("")
+            }
+            logApp("Subscription ${if (sub.enabled) "disabled" else "enabled"}: ${sub.name}")
+        }
+    }
+
+    /**
+     * Редактировать URL подписки: сохраняет новую ссылку и сразу
+     * перекачивает серверы (refreshSubscriptionInternal по новому URL).
+     */
+    fun updateSubscriptionUrl(id: String, newUrl: String) {
+        val url = newUrl.trim()
+        if (url.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            val sub = subDao.getById(id) ?: return@launch
+            if (sub.url == url) return@launch
+            _loading.value = true
+            _error.value   = null
+            try {
+                refreshSubscriptionInternal(sub.copy(url = url))
+                logApp("Subscription URL updated: ${sub.name}")
+            } catch (e: Exception) {
+                _error.value = context.getString(R.string.error_loading_prefix, e.message ?: "")
+                logApp("Subscription URL update failed: ${e.message}", level = 3)
+            } finally {
+                _loading.value = false
+            }
+        }
+    }
+
     /** Переименовать подписку вручную. */
     fun renameSubscription(id: String, newName: String) {
         val name = newName.trim()

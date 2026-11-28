@@ -40,6 +40,9 @@
     <string name="action_refresh_sub">Refresh</string>
     <string name="action_clone_sub">Clone</string>
     <string name="action_delete_sub">Delete subscription</string>
+    <string name="action_edit_sub">Edit subscription URL</string>
+    <string name="action_toggle_sub">Enable / disable subscription</string>
+    <string name="edit_sub_title">Edit subscription URL</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
     <string name="confirm_delete_sub" formatted="false">Delete subscription "%s" and all its servers?</string>

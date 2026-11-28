@@ -49,6 +49,26 @@
             android:ellipsize="end"/>
     </LinearLayout>
 
+    <!-- Включить / выключить подписку -->
+    <ImageButton
+        android:id="@+id/btn_toggle"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_toggle_sub"
+        app:srcCompat="@drawable/ic_power_settings_new_24"
+        app:tint="?attr/colorOnSurfaceVariant"/>
+
+    <!-- Редактировать URL подписки -->
+    <ImageButton
+        android:id="@+id/btn_edit"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/action_edit_sub"
+        app:srcCompat="@drawable/ic_edit_24"
+        app:tint="?attr/colorOnSurfaceVariant"/>
+
     <!-- Обновить подписку -->
     <ImageButton
         android:id="@+id/btn_refresh"

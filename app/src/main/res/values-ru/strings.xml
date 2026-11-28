@@ -40,6 +40,9 @@
     <string name="action_refresh_sub">Обновить</string>
     <string name="action_clone_sub">Клонировать</string>
     <string name="action_delete_sub">Удалить подписку</string>
+    <string name="action_edit_sub">Изменить ссылку подписки</string>
+    <string name="action_toggle_sub">Включить / выключить подписку</string>
+    <string name="edit_sub_title">Ссылка подписки</string>
     <string name="action_delete">Удалить</string>
     <string name="action_cancel">Отмена</string>
     <string name="confirm_delete_sub" formatted="false">Удалить подписку «%s» и все её серверы?</string>
